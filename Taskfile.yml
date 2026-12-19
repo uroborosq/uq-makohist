@@ -1,0 +1,54 @@
+version: '3'
+
+vars:
+  BIN: makohist
+
+tasks:
+  default:
+    desc: Собрать и запустить
+    cmds:
+      - task: run
+
+  build:
+    desc: Собрать бинарник
+    sources:
+      - '**/*.go'
+      - go.mod
+      - go.sum
+    generates:
+      - '{{.BIN}}'
+    cmds:
+      - go build -o {{.BIN}} .
+
+  run:
+    desc: Собрать и запустить TUI
+    deps: [build]
+    interactive: true
+    cmds:
+      - ./{{.BIN}}
+
+  pkg:
+    desc: Собрать arch-пакет (packaging/arch/PKGBUILD) в dist/
+    dir: packaging/arch
+    env:
+      PKGDEST: '{{.ROOT_DIR}}/dist'
+    sources:
+      - '{{.ROOT_DIR}}/**/*.go'
+      - '{{.ROOT_DIR}}/go.mod'
+      - '{{.ROOT_DIR}}/go.sum'
+      - PKGBUILD
+    generates:
+      - '{{.ROOT_DIR}}/dist/*.pkg.tar.*'
+    cmds:
+      - mkdir -p "$PKGDEST"
+      - makepkg -fcC --noconfirm
+
+  install:
+    desc: Установить собранный arch-пакет через pacman
+    deps: [pkg]
+    dir: packaging/arch
+    interactive: true
+    env:
+      PKGDEST: '{{.ROOT_DIR}}/dist'
+    cmds:
+      - sudo pacman -U $(makepkg --packagelist)

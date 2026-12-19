@@ -1,0 +1,9 @@
+# build artifacts
+/makohist
+/dist/
+/.task/
+
+# makepkg
+/packaging/arch/src/
+/packaging/arch/pkg/
+*.pkg.tar.*
